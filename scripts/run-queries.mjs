@@ -14,29 +14,31 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { databaseConfig, requireBin } from './lib/pg.mjs';
+
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const psql = process.env.PSQL_PATH ?? 'C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe';
 const checkOnly = process.argv.includes('--check');
 
-const url = new URL(
-  process.env.DATABASE_URL ?? 'postgres://bankbus:bankbus_dev_pw@127.0.0.1:5433/bank_bus',
-);
-const database = url.pathname.replace(/^\//, '') || 'bank_bus';
+const config = databaseConfig();
+const database = config.database;
 
-if (!existsSync(psql)) {
-  console.error(`psql олдсонгүй: ${psql}\nPSQL_PATH орчны хувьсагчаар зааж өгнө үү.`);
+let psql;
+try {
+  psql = requireBin('psql');
+} catch (error) {
+  console.error(error.message);
   process.exit(1);
 }
 
 const env = {
   ...process.env,
-  PGPASSWORD: decodeURIComponent(url.password),
+  PGPASSWORD: config.password,
   PGCLIENTENCODING: 'UTF8',
 };
 const baseArgs = [
-  '-h', url.hostname,
-  '-p', url.port || '5432',
-  '-U', decodeURIComponent(url.username),
+  '-h', config.host,
+  '-p', String(config.port),
+  '-U', config.user,
   '-d', database,
   '-v', 'ON_ERROR_STOP=1',
   '--csv',
@@ -216,7 +218,9 @@ const generated = [
   .join('\n')
   .concat('\n');
 
-writeFileSync(join(root, 'docs', 'QUERY-RESULTS.md'), generated, 'utf8');
+if (!checkOnly) {
+  writeFileSync(join(root, 'docs', 'QUERY-RESULTS.md'), generated, 'utf8');
+}
 
 const reportPath = join(root, 'docs', 'PROJECT-REPORT.md');
 if (!checkOnly && existsSync(reportPath)) {
@@ -234,5 +238,10 @@ if (!checkOnly && existsSync(reportPath)) {
   }
 }
 
-console.log(`✓ docs/QUERY-RESULTS.md бичигдлээ (${queries.length - failures}/${queries.length} амжилттай)`);
+const summary = `${queries.length - failures}/${queries.length} амжилттай`;
+console.log(
+  checkOnly
+    ? `✓ Шалгалт дууслаа (${summary}, файл бичигдээгүй)`
+    : `✓ docs/QUERY-RESULTS.md бичигдлээ (${summary})`,
+);
 if (failures > 0) process.exit(1);

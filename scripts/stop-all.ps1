@@ -1,44 +1,23 @@
-# Stop everything: Next.js dev (3000), Express API (4000), local Postgres (5433)
+# Банк Бус — бүгдийг зогсоох (Windows wrapper)
+# Next.js web (3000), Express API (4000), локал Postgres.
+# Бодит ажил нь scripts/db.mjs дотор байна.
+#
+# Ашиглах:
+#   npm run stop
+#   powershell -ExecutionPolicy Bypass -File scripts\stop-all.ps1
+
 $ErrorActionPreference = "Stop"
 
-$ports = @(
-    @{ Port = 3000; Name = "Next.js web" },
-    @{ Port = 4000; Name = "Express API" },
-    @{ Port = 5433; Name = "Postgres" }
-)
+$root = Split-Path -Parent $PSScriptRoot
 
-foreach ($item in $ports) {
-    $listeners = Get-NetTCPConnection -LocalPort $item.Port -State Listen -ErrorAction SilentlyContinue
-    if (-not $listeners) {
-        Write-Host "[skip] $($item.Name) (port $($item.Port)) is not running."
-        continue
-    }
-
-    $processIds = $listeners | Select-Object -ExpandProperty OwningProcess -Unique
-    foreach ($processId in $processIds) {
-        try {
-            Stop-Process -Id $processId -Force
-            Write-Host "[stop] $($item.Name) (port $($item.Port), PID $processId)"
-        }
-        catch {
-            Write-Host "[warn] Could not stop PID $processId for $($item.Name): $($_.Exception.Message)"
-        }
-    }
+$code = 1
+Push-Location $root
+try {
+    & node scripts\db.mjs stop-all @args
+    $code = $LASTEXITCODE
+}
+finally {
+    Pop-Location
 }
 
-Start-Sleep -Seconds 1
-
-foreach ($item in $ports) {
-    if (Get-NetTCPConnection -LocalPort $item.Port -State Listen -ErrorAction SilentlyContinue) {
-        Write-Host "[warn] Port $($item.Port) is still listening."
-    }
-    else {
-        Write-Host "[ok] Port $($item.Port) is free."
-    }
-}
-
-Write-Host ""
-Write-Host "Restart with:"
-Write-Host "  powershell -ExecutionPolicy Bypass -File scripts\start-db.ps1"
-Write-Host "  npm --prefix server run dev"
-Write-Host "  npm --prefix web run dev"
+exit $code

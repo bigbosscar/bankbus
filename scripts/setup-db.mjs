@@ -1,38 +1,48 @@
 #!/usr/bin/env node
 /**
- * bank_bus датабаазыг үүсгэж, db/schema.sql + db/seed.sql ачаална.
+ * bank_bus датабаазыг үүсгэж, db/schema.sql + db/seed.sql + db/indexes.sql +
+ * db/views.sql ачаална.
+ *
+ * psql нь PATH, PG_BIN эсвэл PSQL_PATH-ээс автоматаар олдоно
+ * (дэлгэрэнгүй: scripts/lib/pg.mjs).
+ *
  * Ашиглах: node scripts/setup-db.mjs
  */
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { databaseConfig, requireBin } from "./lib/pg.mjs";
+
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const psql = process.env.PSQL_PATH ?? "C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe";
+const config = databaseConfig();
 
-const url = new URL(
-  process.env.DATABASE_URL ?? "postgres://bankbus:bankbus_dev_pw@127.0.0.1:5433/bank_bus",
-);
+let psql;
+try {
+  psql = requireBin("psql");
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
-const database = url.pathname.replace(/^\//, "") || "bank_bus";
+const database = config.database;
+if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(database)) {
+  console.error(`Датабаазын нэр буруу: ${database}`);
+  process.exit(1);
+}
+
 const args = [
   "-h",
-  url.hostname,
+  config.host,
   "-p",
-  url.port || "5432",
+  String(config.port),
   "-U",
-  decodeURIComponent(url.username),
+  config.user,
   "-v",
   "ON_ERROR_STOP=1",
 ];
 
-if (!existsSync(psql)) {
-  console.error(`psql олдсонгүй: ${psql}\nPSQL_PATH орчны хувьсагчаар зааж өгнө үү.`);
-  process.exit(1);
-}
-
-const env = { ...process.env, PGPASSWORD: decodeURIComponent(url.password) };
+const env = { ...process.env, PGPASSWORD: config.password };
 
 function run(extraArgs, label) {
   const result = spawnSync(psql, [...args, ...extraArgs], { env, encoding: "utf8" });

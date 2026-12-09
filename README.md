@@ -6,7 +6,7 @@
 | Хэсэг | Технологи |
 | --- | --- |
 | Backend | Node.js + Express 5 + TypeScript (`server/`) |
-| Database | PostgreSQL 18 — `db/schema.sql` (pgModeler-ээс үүсгэсэн), `db/seed.sql` |
+| Database | PostgreSQL 14+ (19 дээр шалгасан) — `db/schema.sql` (pgModeler-ээс үүсгэсэн), `db/seed.sql` |
 | Frontend | Next.js 16 (App Router) + React 19 + Tailwind CSS 4 + shadcn/ui (`web/`) |
 | Auth | JWT (Bearer token, `localStorage`) + bcrypt |
 
@@ -14,24 +14,61 @@
 
 ## 1. Хурдан эхлэх
 
+**Шаардлага:** Node.js 20+ ба PostgreSQL 14+ (дурын хувилбар).
+PostgreSQL-ийг `PATH`-д нэмэх, эсвэл `PG_BIN`-ээр зааж өгнө.
+
 ```powershell
-# 1) Локал Postgres (тусдаа instance, порт 5433) эхлүүлэх
-powershell -ExecutionPolicy Bypass -File scripts\start-db.ps1
+# 1) Хамаарлуудыг суулгах
+npm run install:all
 
-# 2) Схем + демо өгөгдөл ачаалах (датабаазыг шинээр үүсгэнэ / дарж бичнэ)
-node scripts\setup-db.mjs
+# 2) Локал Postgres эхлүүлэх — кластер байхгүй бол өөрөө үүсгэнэ
+npm run db:start
 
-# 3) Хамаарлуудыг суулгах
-npm --prefix server install
-npm --prefix web install
+# 3) Схем + жишиг өгөгдөл + индекс + харагдац ачаалах
+npm run db:setup
 
 # 4) API (http://localhost:4000) болон Web (http://localhost:3000)
-npm --prefix server run dev
-npm --prefix web run dev
+npm run dev:api
+npm run dev:web
 ```
+
+Хэрэгтэй командууд:
+
+| Команд | Үйлдэл |
+| --- | --- |
+| `npm run db:start` | Кластер эхлүүлэх (эхний удаад `initdb` хийнэ) |
+| `npm run db:status` | Кластер, порт, хувилбарын төлөв |
+| `npm run db:stop` | Зогсоох |
+| `npm run db:reset` | Кластерыг устгаж шинээр үүсгэх |
+| `npm run stop` | Web, API, Postgres-ыг бүгдийг зогсоох |
+| `npm run db:setup` | Схем + өгөгдөл ачаалах (дарж бичнэ) |
+| `npm run db:queries` | 20 асуулгыг ажиллуулж тайланд буулгах |
 
 > Энэ машинд `npm` (npm.ps1)-ийг PowerShell-ийн execution policy блоклодог тул
 > шаардлагатай бол `npm.cmd` эсвэл `cmd /c npm ...` ашиглана.
+
+### Өөр компьютер дээр ажиллуулах
+
+Скриптүүд нь `psql`, `pg_ctl`, `initdb`-г дараах дарааллаар өөрөө хайна —
+аль нэг нь таарвал гараар тохируулах шаардлагагүй:
+
+1. `PG_BIN` (эсвэл `PSQL_PATH`) орчны хувьсагч
+2. `PATH` дээрх `psql` / `pg_ctl`
+3. Нийтлэг суулгацын фолдерууд — `C:\Program Files\PostgreSQL\*`,
+   `/opt/homebrew/opt/postgresql@*`, `/usr/lib/postgresql/*`, …
+
+Тиймээс Windows, macOS, Linux дээр ижил команд ажиллана.
+
+| Нөхцөл | Юу хийх вэ |
+| --- | --- |
+| PostgreSQL `PATH`-д байхгүй | `$env:PG_BIN = "C:\Program Files\PostgreSQL\16\bin"` (эсвэл `export PG_BIN=...`) |
+| Өөрийн Postgres аль хэдийн 5432 дээр ажиллаж байгаа | `db:start` алгасаад `server/.env` дотор `DATABASE_URL`-ийг өөрийн сервер рүү заана |
+| Өөр порт/фолдер хэрэгтэй | `npm run db:start -- --port 5434 --data-dir D:\my-pgdata` |
+| Хуучин кластер хувилбар таарахгүй | `npm run db:reset` |
+| `.ps1` файлууд | Зөвхөн Windows-ийн wrapper — бодит логик `scripts/db.mjs` дотор |
+
+Демо өгөгдлийн дараа `docs/QUERY-RESULTS.md` ба `docs/PROJECT-REPORT.md` §4-ийг
+`npm run db:queries` дахин үүсгэнэ.
 
 ### Демо нэвтрэх мэдээлэл
 
@@ -70,8 +107,10 @@ Bankbus/
 │  ├─ src/app/(app)/       # нэвтэрсэн хэрэглэгчийн хуудсууд
 │  ├─ src/components/      # AppShell, StatCard, ui компонентууд
 │  └─ src/lib/             # api client, types, format, hooks
-└─ scripts/                # start-db.ps1, stop-db.ps1, setup-db.mjs,
-                           # run-queries.mjs
+└─ scripts/                # db.mjs (start/stop/status/reset/stop-all),
+                           # lib/pg.mjs (psql/pg_ctl хайлт),
+                           # setup-db.mjs, run-queries.mjs,
+                           # *.ps1 — Windows wrapper-үүд
 ```
 
 ---

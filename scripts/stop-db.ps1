@@ -1,12 +1,22 @@
-﻿# Банк Бус — локал Postgres (порт 5433)-ыг зогсоох
+﻿# Банк Бус — локал Postgres зогсоох (Windows wrapper)
+# Бодит ажил нь scripts/db.mjs дотор байна.
+#
+# Ашиглах:
+#   npm run db:stop
+#   powershell -ExecutionPolicy Bypass -File scripts\stop-db.ps1
+
 $ErrorActionPreference = "Stop"
 
-$listener = Get-NetTCPConnection -LocalPort 5433 -State Listen -ErrorAction SilentlyContinue
-if (-not $listener) {
-    Write-Host "Postgres 5433 порт дээр ажиллахгүй байна."
-    exit 0
+$root = Split-Path -Parent $PSScriptRoot
+
+$code = 1
+Push-Location $root
+try {
+    & node scripts\db.mjs stop @args
+    $code = $LASTEXITCODE
+}
+finally {
+    Pop-Location
 }
 
-$processId = $listener[0].OwningProcess
-Stop-Process -Id $processId
-Write-Host "Postgres зогслоо (PID $processId)."
+exit $code
