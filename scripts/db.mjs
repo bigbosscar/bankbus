@@ -285,12 +285,20 @@ async function openShell() {
     ...options.rest,
   ];
 
+  // Windows дээр консолын кодлолыг UTF-8 болгоно. Үгүй бол psql нь кирилл
+  // үсэг агуулсан утгыг WIN1252 руу хөрвүүлэх гэж
+  // "character with byte sequence ... has no equivalent in encoding WIN1252"
+  // алдаа өгнө.
+  if (process.platform === 'win32') {
+    spawnSync('cmd', ['/c', 'chcp 65001'], { stdio: 'ignore' });
+  }
+
   console.log(`psql → ${config.database} @ ${config.host}:${port}`);
   console.log('Гарахдаа: \\q   ·   Тусламж: \\?   ·   Хүснэгтүүд: \\dt\n');
 
   const result = spawnSync(psql, args, {
     stdio: 'inherit',
-    env: { ...process.env, PGPASSWORD: config.password },
+    env: { ...process.env, PGPASSWORD: config.password, PGCLIENTENCODING: 'UTF8' },
   });
   return result.status ?? 0;
 }
