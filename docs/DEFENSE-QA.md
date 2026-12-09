@@ -29,7 +29,7 @@
 | **М.Ууганцэцэг** | `CREATE TABLE`, хязгаарлалт, индекс, view | `db/schema.sql`, `db/indexes.sql`, `db/views.sql` | §3 |
 | **Б.Дагвадорж** | Жишиг өгөгдөл, SQL асуулга | `db/seed.sql`, `db/queries.sql`, `docs/QUERY-RESULTS.md` | §4 |
 | **С.Мөнгөнхүү** | Backend, транзакц, атомит байдал | `server/src/lib/banking.ts`, `server/src/routes/transfers.ts` | §5 |
-| **_.Тэмүүлэн** | Frontend, тайлан, слайд, зохион байгуулалт | `web/src/`, `docs/SLIDES.md` | §6 |
+| **Д.Тэмүүлэн** | Frontend, тайлан, слайд, зохион байгуулалт | `web/src/`, `docs/SLIDES.md` | §6 |
 
 ---
 
@@ -284,7 +284,7 @@ Frontend токеныг `Authorization: Bearer …` толгойд хийж ил
 
 ---
 
-## 6. _.Тэмүүлэн — frontend, тайлан, ерөнхий зохион байгуулалт
+## 6. Д.Тэмүүлэн — frontend, тайлан, ерөнхий зохион байгуулалт
 
 ### Танилцуулга (30 секунд)
 

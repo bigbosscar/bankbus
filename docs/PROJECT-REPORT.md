@@ -10,7 +10,7 @@
 | М.Ууганцэцэг | `CREATE TABLE`, хязгаарлалт, индекс, харагдац | `db/schema.sql`, `db/indexes.sql`, `db/views.sql` |
 | Б.Дагвадорж | Жишиг өгөгдөл, 20 SQL асуулга, ажиллуулж баталгаажуулах | `db/seed.sql`, `db/queries.sql`, `docs/QUERY-RESULTS.md` |
 | С.Мөнгөнхүү | Backend API, транзакц ба атомит байдал | `server/src/` |
-| _.Тэмүүлэн | Frontend UI, тайлан, слайд, хамгаалалт | `web/src/`, `docs/PROJECT-REPORT.md`, `docs/SLIDES.md`, `docs/DEFENSE-QA.md` |
+| Д.Тэмүүлэн | Frontend UI, тайлан, слайд, хамгаалалт | `web/src/`, `docs/PROJECT-REPORT.md`, `docs/SLIDES.md`, `docs/DEFENSE-QA.md` |
 
 > Хуваарилалт нь хамгаалалтын асуултад хариуцах хүрээтэй ижил — гишүүн бүр
 > өөрийн хэсгийн шийдвэрийг тайлбарлана. Асуулт-хариултын бэлтгэлийг
@@ -140,7 +140,7 @@ node scripts/run-queries.mjs
 <!-- AUTO:QUERIES:START -->
 
 <!-- Энэ хэсгийг scripts/run-queries.mjs автоматаар үүсгэнэ. Гараар засах боломжгүй. -->
-<!-- 2026-12-09T06:33:02.152Z · 20 асуулга · 0 алдаа -->
+<!-- 2026-12-09T11:17:18.656Z · 20 асуулга · 0 алдаа -->
 
 ### Шатлал 1 — Нэг хүснэгт (SELECT / WHERE / IN / BETWEEN / IS NULL / ORDER BY)
 
