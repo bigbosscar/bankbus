@@ -97,13 +97,15 @@ Bankbus/
 │  ├─ queries.sql          # 20 SQL асуулга, 3 шатлалд
 │  ├─ verify-tables.sql    # Хүснэгт бүрт SELECT (ачааллын шалгалт)
 │  ├─ consistency-checks.sql  # 10 бизнес дүрмийн шалгалт (0 = зөрчилгүй)
-│  └─ index-demo.sql       # индекс байгаа/байхгүй үеийн EXPLAIN ANALYZE
+│  ├─ index-demo.sql       # индекс байгаа/байхгүй үеийн EXPLAIN ANALYZE
+│  └─ report-excerpt.sql   # §4-ийн гурван асуултыг docs/psql-output.txt-д бичнэ
 ├─ docs/
 │  ├─ ERD.md               # ER диаграм, кардиналит, реляцийн схем
 │  ├─ PROJECT-REPORT.md    # Бие даалтын тайлан (5 хэсэг)
 │  ├─ QUERY-RESULTS.md     # Асуулгын ажилласан үр дүн (автомат)
 │  ├─ CHECKS-RESULTS.md    # Бүрэн бүтэн байдал ба индексийн шалгалт (автомат)
 │  ├─ DEFENSE-QA.md        # Хамгаалалтын бэлтгэл (гишүүн тус бүрийн асуулт-хариулт)
+│  ├─ psql-output.txt      # psql-ийн бодит гаралт (§4.2-т оруулсан)
 │  └─ SLIDES.md            # 10 минутын илтгэлийн төлөвлөгөө
 ├─ server/                 # Express + TypeScript API
 │  ├─ src/index.ts         # app, middleware, error handler
