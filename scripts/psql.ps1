@@ -19,7 +19,19 @@ $ErrorActionPreference = "Stop"
 # 1) Console code page -> UTF-8. Must happen BEFORE psql starts.
 chcp 65001 > $null
 
-# 2) Force the client encoding as well (belt and braces).
+# 2) PowerShell 5.1 caches the console encoding when it starts, so `chcp` alone
+#    is not enough: PowerShell would still decode the child process output as
+#    the original code page and print mojibake. Assigning [Console]::OutputEncoding
+#    updates both the console code page and PowerShell's own decoder.
+try {
+    [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
+    [Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false
+    $OutputEncoding = New-Object System.Text.UTF8Encoding $false
+} catch {
+    # Some hosts do not allow changing the console encoding; chcp above is the fallback.
+}
+
+# 3) Force the client encoding as well (belt and braces).
 $env:PGCLIENTENCODING = "UTF8"
 
 $url = if ($env:DATABASE_URL) {
