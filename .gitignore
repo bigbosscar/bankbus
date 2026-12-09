@@ -1,0 +1,11 @@
+node_modules/
+.next/
+dist/
+.env
+.env.local
+.pgdata/
+.pgpw
+*.log
+*.tsbuildinfo
+.vs/
+bankbus_autorun_backup.txt
