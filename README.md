@@ -58,7 +58,9 @@ Bankbus/
 ├─ docs/
 │  ├─ ERD.md               # ER диаграм, кардиналит, реляцийн схем
 │  ├─ PROJECT-REPORT.md    # Бие даалтын тайлан (5 хэсэг)
-│  └─ QUERY-RESULTS.md     # Асуулгын ажилласан үр дүн (автомат)
+│  ├─ QUERY-RESULTS.md     # Асуулгын ажилласан үр дүн (автомат)
+│  ├─ DEFENSE-QA.md        # Хамгаалалтын бэлтгэл (гишүүн тус бүрийн асуулт-хариулт)
+│  └─ SLIDES.md            # 10 минутын илтгэлийн төлөвлөгөө
 ├─ server/                 # Express + TypeScript API
 │  ├─ src/index.ts         # app, middleware, error handler
 │  ├─ src/db.ts            # pg pool, transaction helper
@@ -192,7 +194,7 @@ MBCS201 — Database хичээлийн мини төслийн 7 бүрдлий
 | 4 | Жишиг өгөгдөл | `db/seed.sql` — 4 харилцагч, 7 данс, 6 карт, 4 зээл, 4 хадгаламж, 33 гүйлгээ, 10 ангилал |
 | 5 | Дор хаяж 15 SQL асуулга | `db/queries.sql` — **20 асуулга**, 3 шатлалд (6 + 6 + 8) |
 | 6 | Товч тайлан | `docs/PROJECT-REPORT.md` (5 хэсэг) + `docs/QUERY-RESULTS.md` |
-| 7 | Хамгаалалт | `docs/PROJECT-REPORT.md` §5 — бэлдсэн асуулт/хариулт |
+| 7 | Хамгаалалт | `docs/SLIDES.md` (10 мин төлөвлөгөө) + `docs/DEFENSE-QA.md` (гишүүн тус бүрийн асуулт-хариулт) + `docs/PROJECT-REPORT.md` §5 |
 
 ### Асуулгын 3 шатлал
 
@@ -269,5 +271,6 @@ NEXT_PUBLIC_API_URL=http://localhost:4000
 - Датабаазыг цэвэр seed төлөвт буцаах: `node scripts/setup-db.mjs`.
 - API-г build хийх: `npm --prefix server run build` → `npm --prefix server start`.
 - Web-ийг build хийх: `npm --prefix web run build`.
-#   b a n k b u s  
+#   b a n k b u s 
+ 
  

@@ -232,7 +232,7 @@ erDiagram
 | --- | --- |
 | `PRIMARY KEY` | 16 хүснэгт бүрт |
 | `UNIQUE` | `account.account_number`, `transfers.reference_number`, `"transaction".reference_number`, `transaction_categories.category_name` |
-| `FOREIGN KEY` | 18 гадаад түлхүүр; `ON DELETE CASCADE` (cards, beneficiaries, notifications, support_tickets, login_history, scheduled_payments), `ON DELETE SET NULL` (savings, `"transaction".loan_id`, bill_payments.transaction_id), бусад нь `RESTRICT` |
+| `FOREIGN KEY` | 17 гадаад түлхүүр (16 харилцаа; `transfers` хоёр дансыг холбодог тул хоёр FK-тай); `ON DELETE CASCADE` (cards, beneficiaries, notifications, support_tickets, login_history, scheduled_payments), `ON DELETE SET NULL` (savings, `"transaction".loan_id`, bill_payments.transaction_id), бусад нь `RESTRICT` |
 | `NOT NULL` | Бүх түлхүүр, `amount`, `balance`, `name` зэрэг заавал талбарууд |
 | `DEFAULT` | `balance DEFAULT 0.00`, `status DEFAULT 'Active'`, `is_read DEFAULT false`, `created_date DEFAULT CURRENT_TIMESTAMP` |
 | `CHECK` (сервер) | Аппликейшн түвшинд: дүн > 0, валют тохирох, үлдэгдэл хүрэлцэх — `server/src/lib/banking.ts` |
