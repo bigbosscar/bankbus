@@ -269,3 +269,5 @@ NEXT_PUBLIC_API_URL=http://localhost:4000
 - Датабаазыг цэвэр seed төлөвт буцаах: `node scripts/setup-db.mjs`.
 - API-г build хийх: `npm --prefix server run build` → `npm --prefix server start`.
 - Web-ийг build хийх: `npm --prefix web run build`.
+#   b a n k b u s  
+ 
