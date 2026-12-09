@@ -39,6 +39,7 @@ npm run dev:web
 | `npm run db:start` | Кластер эхлүүлэх (эхний удаад `initdb` хийнэ) |
 | `npm run db:status` | Кластер, порт, хувилбарын төлөв |
 | `npm run db:psql` | psql бүрхүүл нээх — `PATH` тохируулах шаардлагагүй |
+| `powershell -File scripts\psql.ps1` | psql-ийг UTF-8 кодлолоор нээх (кирилл үсэг зөв харагдана) |
 | `npm run db:stop` | Зогсоох |
 | `npm run db:reset` | Кластерыг устгаж шинээр үүсгэх |
 | `npm run stop` | Web, API, Postgres-ыг бүгдийг зогсоох |
