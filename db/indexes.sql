@@ -26,3 +26,9 @@ CREATE INDEX IF NOT EXISTS idx_notifications_unread
     ON notifications (customer_id)
  WHERE is_read = false;
 
+-- 5) bill_payments.transaction_id нь FK боловч индексгүй байсан. Төлбөрийг
+--    гүйлгээтэй холбох, "transaction" мөр устгахад FK шалгахад хэрэгтэй.
+--    Ингэснээр БҮХ 17 гадаад түлхүүрийн багана индексжсэн болно
+--    (шалгалт: db/index-demo.sql, 5-р хэсэг).
+CREATE INDEX IF NOT EXISTS idx_bill_transaction ON bill_payments (transaction_id);
+

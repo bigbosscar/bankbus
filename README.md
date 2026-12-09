@@ -43,6 +43,7 @@ npm run dev:web
 | `npm run stop` | Web, API, Postgres-ыг бүгдийг зогсоох |
 | `npm run db:setup` | Схем + өгөгдөл ачаалах (дарж бичнэ) |
 | `npm run db:queries` | 20 асуулгыг ажиллуулж тайланд буулгах |
+| `npm run db:checks` | Бүрэн бүтэн байдал + индексийн шалгалтыг ажиллуулах |
 
 > Энэ машинд `npm` (npm.ps1)-ийг PowerShell-ийн execution policy блоклодог тул
 > шаардлагатай бол `npm.cmd` эсвэл `cmd /c npm ...` ашиглана.
@@ -89,13 +90,16 @@ Bankbus/
 ├─ db/
 │  ├─ schema.sql           # 16 хүснэгт, PK/UQ/FK, индексүүд
 │  ├─ seed.sql             # Монгол демо өгөгдөл (pgcrypto crypt() ашиглана)
-│  ├─ indexes.sql          # Нэмэлт индексүүд (кандидат түлхүүр, хэсэгчилсэн)
+│  ├─ indexes.sql          # 5 нэмэлт индекс (кандидат түлхүүр, хэсэгчилсэн)
 │  ├─ views.sql            # 5 харагдац (тойм, эргэлт, мөнгөн урсгал…)
-│  └─ queries.sql          # 20 SQL асуулга, 3 шатлалд
+│  ├─ queries.sql          # 20 SQL асуулга, 3 шатлалд
+│  ├─ consistency-checks.sql  # 10 бизнес дүрмийн шалгалт (0 = зөрчилгүй)
+│  └─ index-demo.sql       # индекс байгаа/байхгүй үеийн EXPLAIN ANALYZE
 ├─ docs/
 │  ├─ ERD.md               # ER диаграм, кардиналит, реляцийн схем
 │  ├─ PROJECT-REPORT.md    # Бие даалтын тайлан (5 хэсэг)
 │  ├─ QUERY-RESULTS.md     # Асуулгын ажилласан үр дүн (автомат)
+│  ├─ CHECKS-RESULTS.md    # Бүрэн бүтэн байдал ба индексийн шалгалт (автомат)
 │  ├─ DEFENSE-QA.md        # Хамгаалалтын бэлтгэл (гишүүн тус бүрийн асуулт-хариулт)
 │  └─ SLIDES.md            # 10 минутын илтгэлийн төлөвлөгөө
 ├─ server/                 # Express + TypeScript API

@@ -12,6 +12,7 @@
     "stop": "node scripts/db.mjs stop-all",
     "db:setup": "node scripts/setup-db.mjs",
     "db:queries": "node scripts/run-queries.mjs",
+    "db:checks": "node scripts/run-checks.mjs",
     "dev:api": "npm --prefix server run dev",
     "dev:web": "npm --prefix web run dev",
     "build:api": "npm --prefix server run build",
