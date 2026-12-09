@@ -93,6 +93,7 @@ Bankbus/
 │  ├─ indexes.sql          # 5 нэмэлт индекс (кандидат түлхүүр, хэсэгчилсэн)
 │  ├─ views.sql            # 5 харагдац (тойм, эргэлт, мөнгөн урсгал…)
 │  ├─ queries.sql          # 20 SQL асуулга, 3 шатлалд
+│  ├─ verify-tables.sql    # Хүснэгт бүрт SELECT (ачааллын шалгалт)
 │  ├─ consistency-checks.sql  # 10 бизнес дүрмийн шалгалт (0 = зөрчилгүй)
 │  └─ index-demo.sql       # индекс байгаа/байхгүй үеийн EXPLAIN ANALYZE
 ├─ docs/

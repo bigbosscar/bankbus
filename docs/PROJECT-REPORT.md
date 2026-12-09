@@ -140,7 +140,7 @@ node scripts/run-queries.mjs
 <!-- AUTO:QUERIES:START -->
 
 <!-- Энэ хэсгийг scripts/run-queries.mjs автоматаар үүсгэнэ. Гараар засах боломжгүй. -->
-<!-- 2026-12-09T11:17:18.656Z · 20 асуулга · 0 алдаа -->
+<!-- 2026-12-09T13:59:18.505Z · 20 асуулга · 0 алдаа -->
 
 ### Шатлал 1 — Нэг хүснэгт (SELECT / WHERE / IN / BETWEEN / IS NULL / ORDER BY)
 
@@ -658,17 +658,104 @@ SELECT a.account_number,
 
 ### 4.1 Өгөгдлийн бүрэн бүтэн байдал ба индексийн үр нөлөө
 
-Шаардлагад заасан "нормчлолын шалгалтыг төслийнхөө өгөгдөл дээр давтаж
-ажиллуулах" хэсгийг `db/consistency-checks.sql`, индексийн үр нөлөөг
-`db/index-demo.sql` файлаар гүйцэтгэв. Доорх үр дүн нь мөн автоматаар —
-`node scripts/run-checks.mjs` — үүссэн, гараар хуулсан биш.
+Шаардлагад заасан "жишиг өгөгдөл ачаалсны дараа хүснэгт бүрт SELECT
+ажиллуулж шалгах" хэсгийг `db/verify-tables.sql`, "нормчлолын шалгалтыг
+төслийнхөө өгөгдөл дээр давтаж ажиллуулах" хэсгийг
+`db/consistency-checks.sql`, индексийн үр нөлөөг `db/index-demo.sql` файлаар
+гүйцэтгэв. Доорх үр дүн нь мөн автоматаар — `node scripts/run-checks.mjs` —
+үүссэн, гараар хуулсан биш.
 
 <!-- AUTO:CHECKS:START -->
 
 <!-- Энэ хэсгийг scripts/run-checks.mjs автоматаар үүсгэнэ. Гараар засах боломжгүй. -->
-<!-- 2026-12-09T13:54:32.137Z · 2 шалгалтын багц -->
+<!-- 2026-12-09T13:59:18.906Z · 3 шалгалтын багц -->
 
-### 1. Өгөгдлийн бүрэн бүтэн байдлын шалгалт
+### 1. Хүснэгт бүрийн ачааллын шалгалт
+
+CREATE TABLE ба жишиг өгөгдлийн дараа хүснэгт бүрт `SELECT` ажиллуулж шалгав (гэрийн даалгаврын шаардлага). Мөрийн тоо, төлөөлөх мөрүүд, баганын бүртгэл гэсэн гурван хэсэгтэй.
+
+Эх файл: `db/verify-tables.sql`
+
+```text
+=== 1) Хүснэгт бүрийн мөрийн тоо ===
++------------------------+-----+
+|        Хүснэгт         | Мөр |
++------------------------+-----+
+| account                |   7 |
+| beneficiaries          |   5 |
+| bill_payments          |   6 |
+| cards                  |   6 |
+| customer               |   4 |
+| income                 |   9 |
+| loan_payments          |   8 |
+| loans                  |   4 |
+| login_history          |   7 |
+| notifications          |   6 |
+| savings                |   4 |
+| scheduled_payments     |   5 |
+| support_tickets        |   3 |
+| transaction            |  33 |
+| transaction_categories |  10 |
+| transfers              |   3 |
++------------------------+-----+
+(16 rows)
+
+=== 2) Төлөөлөх хүснэгтүүдээс SELECT * LIMIT 3 ===
+--- customer ---
++-------------+-----------------+---------------------+---------------------+-------------+
+| customer_id |      name       |        email        | verification_status | has_created |
++-------------+-----------------+---------------------+---------------------+-------------+
+|           1 | Батбаяр Дорж    | batbayar@bankbus.mn | Verified            | t           |
+|           2 | Сарнай Ганбат   | sarnai@bankbus.mn   | Verified            | t           |
+|           3 | Тэмүүлэн Эрдэнэ | temuulen@bankbus.mn | Verified            | t           |
++-------------+-----------------+---------------------+---------------------+-------------+
+(3 rows)
+
+--- account ---
++------------+-------------+----------------+--------------+-------------+----------+--------+
+| account_id | customer_id | account_number | account_type |   balance   | currency | status |
++------------+-------------+----------------+--------------+-------------+----------+--------+
+|          1 |           1 | 5010000001     | Харилцах     |  8460000.00 | MNT      | Active |
+|          2 |           1 | 5010000002     | Хадгаламж    | 15150000.00 | MNT      | Active |
+|          3 |           1 | 5010000003     | Харилцах     |     1200.50 | USD      | Active |
++------------+-------------+----------------+--------------+-------------+----------+--------+
+(3 rows)
+
+--- "transaction" ---
++----------------+------------+------------+------------+---------------+------------------+
+| transaction_id | account_id | trans_type |   amount   | balance_after | reference_number |
++----------------+------------+------------+------------+---------------+------------------+
+|              1 |          1 | Deposit    | 3000000.00 |    3000000.00 | TX-20260601-0001 |
+|              2 |          1 | Deposit    | 2800000.00 |    5800000.00 | TX-20260605-0002 |
+|              3 |          1 | Payment    |  900000.00 |    4900000.00 | TX-20260607-0003 |
++----------------+------------+------------+------------+---------------+------------------+
+(3 rows)
+
+=== 3) Схемд бүртгэгдсэн хүснэгт ба баганын тоо ===
++------------------------+--------+
+|        Хүснэгт         | Багана |
++------------------------+--------+
+| account                |      9 |
+| beneficiaries          |      6 |
+| bill_payments          |      8 |
+| cards                  |      7 |
+| customer               |      9 |
+| income                 |      8 |
+| loan_payments          |      7 |
+| loans                  |      8 |
+| login_history          |      5 |
+| notifications          |      6 |
+| savings                |      9 |
+| scheduled_payments     |      7 |
+| support_tickets        |      6 |
+| transaction            |     10 |
+| transaction_categories |      3 |
+| transfers              |      8 |
++------------------------+--------+
+(16 rows)
+```
+
+### 2. Өгөгдлийн бүрэн бүтэн байдлын шалгалт
 
 Бизнес дүрэм бүрийг зөрчсөн мөрийн тоог гаргана. `0` нь зөрчил байхгүй, өөрөөр хэлбэл дүрэм биелж байна гэсэн үг — хоосон/тэг үр дүн нь алдаа биш.
 
@@ -699,7 +786,7 @@ SELECT a.account_number,
 (1 row)
 ```
 
-### 2. Индексийн үр нөлөө (EXPLAIN ANALYZE)
+### 3. Индексийн үр нөлөө (EXPLAIN ANALYZE)
 
 `idx_transaction_account_date` индекс байгаа үе, түр хасагдсан үе, албадан ашигласан үеийн гүйцэтгэлийн төлөвлөгөөг харьцуулна.
 
@@ -710,20 +797,20 @@ SELECT a.account_number,
 +----------------------------------------------------------------------------------------------------------------------+
 |                                                      QUERY PLAN                                                      |
 +----------------------------------------------------------------------------------------------------------------------+
-| Limit  (cost=1.42..1.43 rows=1 width=30) (actual time=0.055..0.056 rows=10.00 loops=1)                               |
+| Limit  (cost=1.42..1.43 rows=1 width=30) (actual time=0.064..0.065 rows=10.00 loops=1)                               |
 |   Buffers: shared hit=4                                                                                              |
-|   ->  Sort  (cost=1.42..1.43 rows=1 width=30) (actual time=0.053..0.054 rows=10.00 loops=1)                          |
+|   ->  Sort  (cost=1.42..1.43 rows=1 width=30) (actual time=0.061..0.062 rows=10.00 loops=1)                          |
 |         Sort Key: trans_date DESC                                                                                    |
 |         Sort Method: top-N heapsort  Memory: 26kB                                                                    |
 |         Buffers: shared hit=4                                                                                        |
-|         ->  Seq Scan on transaction  (cost=0.00..1.41 rows=1 width=30) (actual time=0.016..0.019 rows=21.00 loops=1) |
+|         ->  Seq Scan on transaction  (cost=0.00..1.41 rows=1 width=30) (actual time=0.021..0.024 rows=21.00 loops=1) |
 |               Filter: (account_id = 1)                                                                               |
 |               Rows Removed by Filter: 12                                                                             |
 |               Buffers: shared hit=1                                                                                  |
 | Planning:                                                                                                            |
-|   Buffers: shared hit=147                                                                                            |
-| Planning Time: 2.690 ms                                                                                              |
-| Execution Time: 0.088 ms                                                                                             |
+|   Buffers: shared hit=148                                                                                            |
+| Planning Time: 4.066 ms                                                                                              |
+| Execution Time: 0.100 ms                                                                                             |
 +----------------------------------------------------------------------------------------------------------------------+
 (14 rows)
 
@@ -733,20 +820,20 @@ DROP INDEX
 +----------------------------------------------------------------------------------------------------------------------+
 |                                                      QUERY PLAN                                                      |
 +----------------------------------------------------------------------------------------------------------------------+
-| Limit  (cost=1.42..1.43 rows=1 width=30) (actual time=0.019..0.020 rows=10.00 loops=1)                               |
+| Limit  (cost=1.42..1.43 rows=1 width=30) (actual time=0.023..0.024 rows=10.00 loops=1)                               |
 |   Buffers: shared hit=1                                                                                              |
-|   ->  Sort  (cost=1.42..1.43 rows=1 width=30) (actual time=0.019..0.019 rows=10.00 loops=1)                          |
+|   ->  Sort  (cost=1.42..1.43 rows=1 width=30) (actual time=0.022..0.022 rows=10.00 loops=1)                          |
 |         Sort Key: trans_date DESC                                                                                    |
 |         Sort Method: top-N heapsort  Memory: 26kB                                                                    |
 |         Buffers: shared hit=1                                                                                        |
-|         ->  Seq Scan on transaction  (cost=0.00..1.41 rows=1 width=30) (actual time=0.008..0.011 rows=21.00 loops=1) |
+|         ->  Seq Scan on transaction  (cost=0.00..1.41 rows=1 width=30) (actual time=0.010..0.013 rows=21.00 loops=1) |
 |               Filter: (account_id = 1)                                                                               |
 |               Rows Removed by Filter: 12                                                                             |
 |               Buffers: shared hit=1                                                                                  |
 | Planning:                                                                                                            |
-|   Buffers: shared hit=5                                                                                              |
-| Planning Time: 0.461 ms                                                                                              |
-| Execution Time: 0.032 ms                                                                                             |
+|   Buffers: shared hit=6                                                                                              |
+| Planning Time: 0.670 ms                                                                                              |
+| Execution Time: 0.037 ms                                                                                             |
 +----------------------------------------------------------------------------------------------------------------------+
 (14 rows)
 
@@ -759,14 +846,14 @@ SET
 +-----------------------------------------------------------------------------------------------------------------------------------------------------+
 | Limit  (cost=0.14..8.16 rows=1 width=30) (actual time=0.013..0.015 rows=10.00 loops=1)                                                              |
 |   Buffers: shared hit=2                                                                                                                             |
-|   ->  Index Scan using idx_transaction_account_date on transaction  (cost=0.14..8.16 rows=1 width=30) (actual time=0.012..0.014 rows=10.00 loops=1) |
+|   ->  Index Scan using idx_transaction_account_date on transaction  (cost=0.14..8.16 rows=1 width=30) (actual time=0.012..0.013 rows=10.00 loops=1) |
 |         Index Cond: (account_id = 1)                                                                                                                |
 |         Index Searches: 1                                                                                                                           |
 |         Buffers: shared hit=2                                                                                                                       |
 | Planning:                                                                                                                                           |
-|   Buffers: shared hit=21                                                                                                                            |
-| Planning Time: 1.054 ms                                                                                                                             |
-| Execution Time: 0.029 ms                                                                                                                            |
+|   Buffers: shared hit=22                                                                                                                            |
+| Planning Time: 1.592 ms                                                                                                                             |
+| Execution Time: 0.035 ms                                                                                                                            |
 +-----------------------------------------------------------------------------------------------------------------------------------------------------+
 (10 rows)
 

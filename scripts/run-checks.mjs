@@ -47,7 +47,7 @@ const baseArgs = [
 function clean(output) {
   return output
     .split(/\r?\n/)
-    .filter((line) => !/^(Border style is|Pager usage is|Output format is)\b/.test(line.trim()))
+    .filter((line) => !/^(Border style is|Pager usage is|Output format is|Expanded display is)\b/.test(line.trim()))
     .filter((line) => !/^(CREATE VIEW|DROP VIEW)$/.test(line.trim()))
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
@@ -71,14 +71,22 @@ function runFile(relativePath) {
 
 const sections = [
   {
-    title: '1. Өгөгдлийн бүрэн бүтэн байдлын шалгалт',
+    title: '1. Хүснэгт бүрийн ачааллын шалгалт',
+    file: 'db/verify-tables.sql',
+    note:
+      'CREATE TABLE ба жишиг өгөгдлийн дараа хүснэгт бүрт `SELECT` ажиллуулж ' +
+      'шалгав (гэрийн даалгаврын шаардлага). Мөрийн тоо, төлөөлөх мөрүүд, ' +
+      'баганын бүртгэл гэсэн гурван хэсэгтэй.',
+  },
+  {
+    title: '2. Өгөгдлийн бүрэн бүтэн байдлын шалгалт',
     file: 'db/consistency-checks.sql',
     note:
       'Бизнес дүрэм бүрийг зөрчсөн мөрийн тоог гаргана. `0` нь зөрчил байхгүй, ' +
       'өөрөөр хэлбэл дүрэм биелж байна гэсэн үг — хоосон/тэг үр дүн нь алдаа биш.',
   },
   {
-    title: '2. Индексийн үр нөлөө (EXPLAIN ANALYZE)',
+    title: '3. Индексийн үр нөлөө (EXPLAIN ANALYZE)',
     file: 'db/index-demo.sql',
     note:
       '`idx_transaction_account_date` индекс байгаа үе, түр хасагдсан үе, ' +
