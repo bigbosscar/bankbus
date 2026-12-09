@@ -18,6 +18,7 @@
  * to be reachable (see scripts/lib/pg.mjs for the lookup order).
  */
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { platform } from 'node:os';
@@ -31,8 +32,22 @@ const WEB_PORT = 3000;
 const API_PORT = 4000;
 
 function parseArgs(argv) {
-  const options = { command: 'start', force: false };
-  for (let index = 0; index < argv.length; index += 1) {
+  const options = { command: 'start', force: false, rest: [] };
+  const known = new Set(['start', 'stop', 'status', 'reset', 'stop-all', 'psql']);
+
+  let index = 0;
+  if (argv.length > 0 && known.has(argv[0])) {
+    options.command = argv[0];
+    index = 1;
+  }
+
+  // `db.mjs psql -c "SELECT 1"` — үлдсэн аргумент psql-д шууд дамжина
+  if (options.command === 'psql') {
+    options.rest = argv.slice(index);
+    return options;
+  }
+
+  for (; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--force') options.force = true;
     else if (arg === '--port') options.port = Number(argv[++index]);
@@ -41,6 +56,7 @@ function parseArgs(argv) {
     else if (arg.startsWith('--')) throw new Error(`Unknown option: ${arg}`);
     else options.command = arg;
   }
+
   if (options.port !== undefined && !Number.isInteger(options.port)) {
     throw new Error('--port must be an integer');
   }
@@ -249,12 +265,43 @@ async function stopAll() {
   return 0;
 }
 
+/**
+ * Интерактив psql бүрхүүл нээх (Windows дээр psql PATH-д байхгүй ч ажиллана).
+ * Нэмэлт аргументыг psql-д шууд дамжуулна: `db.mjs psql -c "SELECT 1"`.
+ */
+async function openShell() {
+  if (!(await portOpen(port))) {
+    throw new Error(
+      `Postgres ${port} порт дээр ажиллахгүй байна — эхлээд: npm run db:start`,
+    );
+  }
+
+  const psql = requireBin('psql');
+  const args = [
+    '-h', config.host,
+    '-p', String(port),
+    '-U', config.user,
+    '-d', config.database,
+    ...options.rest,
+  ];
+
+  console.log(`psql → ${config.database} @ ${config.host}:${port}`);
+  console.log('Гарахдаа: \\q   ·   Тусламж: \\?   ·   Хүснэгтүүд: \\dt\n');
+
+  const result = spawnSync(psql, args, {
+    stdio: 'inherit',
+    env: { ...process.env, PGPASSWORD: config.password },
+  });
+  return result.status ?? 0;
+}
+
 const commands = {
   start,
   stop,
   status,
   reset,
   'stop-all': stopAll,
+  psql: openShell,
 };
 
 const handler = commands[options.command];
