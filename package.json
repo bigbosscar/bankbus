@@ -18,6 +18,6 @@
     "dev:web": "npm --prefix web run dev",
     "build:api": "npm --prefix server run build",
     "build:web": "npm --prefix web run build",
-    "typecheck": "npm --prefix server run typecheck && npm --prefix web exec tsc -- --noEmit"
+    "typecheck": "npm --prefix server run typecheck && npm --prefix web run typecheck"
   }
 }
